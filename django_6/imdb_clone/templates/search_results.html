@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block banner %}
+
+<div id="index-banner">
+  <div class="section no-pad-bot">
+    <div class="container">
+      <h2 class="header orange-text">Search results for:</h2>
+      <h3 class="header black-text">{{ query }}</h3>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+
+{% block content %}
+<style>
+  .search-results-row {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .search-results-row > .col {
+    display: flex;
+  }
+  .search-results-row .card {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+  .search-results-row .card-image img {
+    height: 400px;
+    object-fit: cover;
+    width: 100%;
+  }
+  .search-results-row .card-content {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  .search-results-row .card-title {
+    margin-bottom: 0;
+  }
+</style>
+<!--   Icon Section   -->
+<div class="row search-results-row">
+
+
+
+  {% for movie in movie_data %}
+  <div class="col s12 m4">
+    <div class="card">
+      <div class="card-image">
+
+        {% if not movie.Poster %}
+        <a href="{% url 'movie-details' movie.id %}"><img src="{% static 'img/no_poster.jpg' %}"></a>
+        {% else %}
+        <a href="{% url 'movie-details' movie.id %}"><img src="{{ movie.Poster.url }}"></a>
+        {% endif %}
+
+
+      </div>
+      <div class="card-content">
+        <span class="card-title"><b>{{ movie.Title }}</b></span>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+
+
+  <div class="col s12 m12 center-align">
+    <p>Couldn't find what you're looking for? Request to add <a href="{% url 'add-movie' %}">here</a></p>
+  </div>
+</div>
+
+
+{% endblock %}

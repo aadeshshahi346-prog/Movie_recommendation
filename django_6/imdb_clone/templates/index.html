@@ -1,0 +1,310 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<style>
+    /* RESET & GLOBAL */
+    body {
+        margin: 0;
+        font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        background: #f9fafb;
+        /* Light background */
+        color: #111827;
+        /* Dark text */
+    }
+
+    /* HERO / SEARCH SECTION */
+    .search-hero {
+        background: #ffffff;
+        padding: 80px 20px 60px;
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        border-bottom: 1px solid #f3f4f6;
+    }
+
+    .search-hero h1 {
+        font-size: 2.5rem;
+        margin-bottom: 30px;
+        font-weight: 700;
+        color: #111827;
+        letter-spacing: -0.5px;
+    }
+
+    .search-box {
+        width: 100%;
+        max-width: 600px;
+        display: flex;
+        background: #ffffff;
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        transition: all 0.2s ease;
+    }
+
+    .search-box:focus-within {
+        border-color: #6366f1;
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+    }
+
+    .search-box input {
+        flex: 1;
+        padding: 16px 20px;
+        border: none;
+        background: transparent;
+        color: #111827;
+        font-size: 1rem;
+        outline: none;
+    }
+
+    .search-box input::placeholder {
+        color: #9ca3af;
+    }
+
+    .search-box button {
+        padding: 0 24px;
+        border: none;
+        background: #111827;
+        color: white;
+        font-weight: 500;
+        font-size: 0.95rem;
+        cursor: pointer;
+        transition: background 0.2s ease;
+    }
+
+    .search-box button:hover {
+        background: #374151;
+    }
+
+    /* MOVIE SECTIONS */
+    .movie-section {
+        padding: 40px 20px;
+        max-width: 1200px;
+        margin: 0 auto;
+        position: relative;
+    }
+
+    .movie-section h2 {
+        color: #111827;
+        font-size: 1.25rem;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-weight: 600;
+    }
+
+    .badge {
+        background: #f3f4f6;
+        color: #4b5563;
+        font-size: 0.7rem;
+        font-weight: 600;
+        padding: 4px 10px;
+        border-radius: 4px;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+        border: 1px solid #e5e7eb;
+    }
+
+    .movie-slider {
+        display: flex;
+        overflow-x: auto;
+        scroll-behavior: smooth;
+        gap: 24px;
+        padding-bottom: 20px;
+    }
+
+    /* Minimal Scrollbar */
+    .movie-slider::-webkit-scrollbar {
+        height: 6px;
+    }
+
+    .movie-slider::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    .movie-slider::-webkit-scrollbar-thumb {
+        background: #d1d5db;
+        border-radius: 10px;
+    }
+
+    .movie-slider:hover::-webkit-scrollbar-thumb {
+        background: #9ca3af;
+    }
+
+    /* MOVIE CARD */
+    .movie-card {
+        min-width: 180px;
+        max-width: 180px;
+        overflow: hidden;
+        position: relative;
+        cursor: pointer;
+        flex-shrink: 0;
+        text-decoration: none;
+        display: block;
+        transition: transform 0.2s ease;
+    }
+
+    .movie-card:hover {
+        transform: translateY(-4px);
+    }
+
+    .movie-card img {
+        width: 100%;
+        height: 270px;
+        object-fit: cover;
+        display: block;
+        border-radius: 8px;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    }
+
+    .card-overlay {
+        padding: 12px 4px;
+        color: #111827;
+    }
+
+    .card-overlay h3 {
+        margin: 0;
+        font-size: 0.95rem;
+        font-weight: 600;
+        line-height: 1.3;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    /* ARROWS */
+    .arrow {
+        position: absolute;
+        top: 45%;
+        transform: translateY(-50%);
+        background: #ffffff;
+        color: #111827;
+        border: 1px solid #e5e7eb;
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        border-radius: 50%;
+        z-index: 10;
+        font-size: 1.2rem;
+        transition: all 0.2s ease;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    }
+
+    .arrow:hover {
+        background: #f9fafb;
+        transform: translateY(-50%) scale(1.05);
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    }
+
+    .arrow.left {
+        left: 5px;
+    }
+
+    .arrow.right {
+        right: 5px;
+    }
+
+    /* DEBUG TEXT */
+    .debug-text {
+        text-align: center;
+        color: #6b7280;
+        font-size: 0.85rem;
+        margin: 15px 0 0 0;
+    }
+
+    .empty-msg {
+        color: #6b7280;
+        padding: 20px 0;
+    }
+</style>
+
+<!-- SEARCH HERO -->
+<section class="search-hero">
+    <h1>Find Your Next Favorite Movie</h1>
+    <form method="GET" action="{% url 'search' %}" class="search-box">
+        <input type="text" name="q" value="{{ request.GET.q }}" placeholder="Search for movies, genres, actors...">
+        <button type="submit">Search</button>
+    </form>
+    <p class="debug-text">Movies found: {{ movie_data|length }}</p>
+</section>
+
+<!-- ALL MOVIES -->
+<section class="movie-section">
+    <h2>All Movies</h2>
+
+    <button class="arrow left" onclick="scrollSlider('all-movies-slider', -300)"
+        aria-label="Scroll left">&#8592;</button>
+    <button class="arrow right" onclick="scrollSlider('all-movies-slider', 300)"
+        aria-label="Scroll right">&#8594;</button>
+
+    <div class="movie-slider" id="all-movies-slider">
+        {% for movie in movie_data %}
+        <a class="movie-card" href="{% url 'movie-details' movie.id %}">
+            {% if movie.Poster %}
+            <img src="{{ movie.Poster.url }}" alt="{{ movie.Title }}">
+            {% else %}
+            <img src="{% static 'img/no_poster.jpg' %}" alt="{{ movie.Title }}">
+            {% endif %}
+            <div class="card-overlay">
+                <h3>{{ movie.Title }}</h3>
+            </div>
+        </a>
+        {% empty %}
+        <p class="empty-msg">No movies found.</p>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- RECOMMENDED FOR YOU -->
+{% if request.user.is_authenticated or recommended_movies %}
+<section class="movie-section">
+    <h2>
+        Recommended For You
+        {% if is_personalized %}
+        <span class="badge">Personalised</span>
+        {% else %}
+        <span class="badge">Trending</span>
+        {% endif %}
+    </h2>
+
+    {% if recommended_movies %}
+    <!-- <button class="arrow left" onclick="scrollSlider('rec-movies-slider', -300)" aria-label="Scroll left">&#8592;</button>
+    <button class="arrow right" onclick="scrollSlider('rec-movies-slider', 300)" aria-label="Scroll right">&#8594;</button> -->
+
+    <div class="movie-slider" id="rec-movies-slider">
+        {% for movie in recommended_movies|slice:":4" %}
+        <a class="movie-card" href="{% url 'movie-details' movie.id %}">
+            {% if movie.Poster %}
+            <img src="{{ movie.Poster.url }}" alt="{{ movie.Title }}">
+            {% else %}
+            <img src="{% static 'img/no_poster.jpg' %}" alt="{{ movie.Title }}">
+            {% endif %}
+            <div class="card-overlay">
+                <h3>{{ movie.Title }}</h3>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="empty-msg">Rate some movies to get personalized recommendations!</p>
+    {% endif %}
+</section>
+{% endif %}
+
+<script>
+    function scrollSlider(id, amount) {
+        document.getElementById(id).scrollBy({
+            left: amount,
+            behavior: "smooth"
+        });
+    }
+</script>
+
+{% endblock %}
